@@ -33,6 +33,10 @@ services:
     profiles: ["ingest"]
     env_file: .env
     command: ["php", "bin/worker-ingest.php"]
+    # Healthcheck bawaan image frankenphp (curl localhost:2019) hanya cocok untuk
+    # server web; worker tidak menjalankannya sehingga selalu "unhealthy". Proses
+    # yang mati menghentikan kontainer dan terlihat dari jumlah restart.
+    healthcheck: { disable: true }
     networks: [web]
     volumes:
       - silase-log:/app/storage/log
@@ -48,6 +52,7 @@ services:
     container_name: silase-notifikasi
     env_file: .env
     command: ["php", "bin/worker-notifikasi.php"]
+    healthcheck: { disable: true } # lihat catatan di ingest
     networks: [web]
     volumes:
       - silase-log:/app/storage/log
